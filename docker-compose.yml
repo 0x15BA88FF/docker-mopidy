@@ -1,0 +1,30 @@
+services:
+  mopidy:
+    build: ./mopidy
+    container_name: mopidy
+    volumes:
+      - snapcast-shared:/var/snapcast:rw
+      - ./mopidy/data:/var/lib/mopidy:rw
+      - ${HOME}/Music:/var/lib/mopidy/media:ro
+      - ./mopidy/mopidy.conf:/etc/mopidy/mopidy.conf:ro
+    ports:
+      - "6680:6680"
+      - "6600:6600"
+    restart: unless-stopped
+
+  snapserver:
+    build: ./snapcast
+    container_name: snapcast
+    volumes:
+      - snapcast-shared:/var/snapcast:ro
+      - ./snapcast/snapserver.conf:/etc/snapserver.conf:ro
+    ports:
+      - "1704:1704"
+      - "1705:1705"
+      - "1780:1780"
+    depends_on:
+      - mopidy
+    restart: unless-stopped
+
+volumes:
+  snapcast-shared:
